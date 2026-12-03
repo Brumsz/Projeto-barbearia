@@ -1,5 +1,7 @@
 from application.portas import RepositorioAgendamentos 
 from domain.pagamento import Pagamento
+from application.errors.erros import NaoEncontrado
+
 
 class RegistrarPagamento:
     def __init__(self,repositorio:RepositorioAgendamentos):
@@ -10,8 +12,10 @@ class RegistrarPagamento:
         agendamento_encontrado = self.repositorio.buscar(agendamento_id)
 
         if agendamento_encontrado is None:
-            raise  ValueError('Agendamento não encontrado')
+            raise  NaoEncontrado('Agendamento não encontrado')
 
         agendamento_encontrado.registrar_pagamento(pagamento)
 
-        self.repositorio.atualizar(agendamento_encontrado)        
+        self.repositorio.atualizar(agendamento_encontrado)       
+
+        return agendamento_encontrado 

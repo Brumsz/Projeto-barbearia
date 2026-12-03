@@ -5,7 +5,8 @@ from domain.agendamento import Agendamento,StatusAgendamento
 from domain.horario import Horario
 from domain.servico import Servico, TipoDeServico
 from application.portas import Relogio,RepositorioServicos
-from application.errors.erros import HorarioIndisponivel, NaoEncontrado
+from application.errors.erros import HorarioIndisponivel,NaoEncontrado
+
 
 
 class AgendarHorario:
@@ -23,7 +24,7 @@ class AgendarHorario:
         horario= Horario(inicio)
 
         if inicio < self.relogio.agora():
-            raise ValueError("Não é possível agendar no passado")
+            raise HorarioIndisponivel("Não é possível agendar no passado")
 
         if self.repositorio.horario_ocupado(barbeiro_id, horario ):
             raise HorarioIndisponivel('Horário Indisponivel!')

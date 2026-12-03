@@ -1,6 +1,6 @@
 from application.portas import RepositorioAgendamentos
-from domain.pagamento import StatusPagamento
-from domain.agendamento import Agendamento
+from application.errors.erros import NaoEncontrado
+ 
 
 class CancelarAgendamento:
     def __init__(self, repositorio:RepositorioAgendamentos):
@@ -11,15 +11,16 @@ class CancelarAgendamento:
         agendamento_encontrado = self.repositorio.buscar(agendamento_id)
 
         if agendamento_encontrado is None:
-            raise  ValueError('Agendamento não encontrado')
-
-        #VOU DEIXAR ESSA FUNÇÃO TEMPORARIAMENTE, MUDAR DEPOIS
-        if agendamento_encontrado.pagamento == StatusPagamento.PAGO:
-            raise  ValueError('O corte ja foi pago e não pode ser cancelado!')
+            raise  NaoEncontrado('Agendamento não encontrado')
 
         agendamento_encontrado.cancelar()
 
         self.repositorio.atualizar(agendamento_encontrado)
+
+        return agendamento_encontrado
+
+
+        
 
 
         

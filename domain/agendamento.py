@@ -5,6 +5,7 @@ from domain.servico import Servico
 from domain.horario import Horario
 from domain.pagamento import Pagamento
 from domain.pagamento import StatusPagamento
+from domain.erros import AgendamentoJaPago,PagamentoJaRegistrado,PagamentoJaConfirmado,ValorDiferenteDoServico,SemRegistro,AgendamentoCancelado
 
 
 class StatusAgendamento(Enum):
@@ -27,28 +28,27 @@ class Agendamento():
 
     def cancelar(self) -> None:
         if self.pagamento is not None and self.pagamento.status == StatusPagamento.PAGO:
-            raise ValueError('Não é possível cancelar um agendamento já pago')
+            raise AgendamentoJaPago('Não é possível cancelar um agendamento já pago')
         self.status = StatusAgendamento.CANCELADO
 
     def registrar_pagamento(self,pagamento:Pagamento)-> None:
         if self.status  == StatusAgendamento.CANCELADO:
-            raise ValueError('Agendamento cancelado não pode ser pago!')
+            raise AgendamentoCancelado('Agendamento cancelado não pode ser pago!')
         if self.pagamento is not None:
-            raise ValueError('Não é possivel registrar um pagamento ja registrado!')
+            raise PagamentoJaRegistrado('Não é possivel registrar um pagamento ja registrado!')
         if pagamento.valor != self.servico.preco:
-            raise ValueError('Valor do pagamento tem que ser o mesmo valor do serviço!')
+            raise ValorDiferenteDoServico('Valor do pagamento tem que ser o mesmo valor do serviço!')
         
         self.pagamento = pagamento
 
     def confirmar_pagamento(self) ->None:
         if self.pagamento is None:
-            raise ValueError('Não é possivel confirmar pagamento sem registro!')
+            raise SemRegistro('Não é possivel confirmar pagamento sem registro!')
         if self.status  == StatusAgendamento.CANCELADO:
-            raise ValueError('Agendamento cancelado não pode ser pago!')
+            raise AgendamentoCancelado('Agendamento cancelado não pode ser pago!')
         if self.pagamento.status == StatusPagamento.PAGO:
-            raise ValueError('Pagamento já foi confirmado!')
+            raise PagamentoJaConfirmado('Pagamento já foi confirmado!')
         
-     
         self.pagamento.confirmar_pagamento()
 
 

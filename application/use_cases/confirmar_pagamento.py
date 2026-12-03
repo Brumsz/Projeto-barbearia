@@ -1,4 +1,5 @@
 from application.portas import RepositorioAgendamentos 
+from application.errors.erros import NaoEncontrado
 
 class ConfirmarPagamento:
     def __init__(self,repositorio:RepositorioAgendamentos):
@@ -9,11 +10,13 @@ class ConfirmarPagamento:
         agendamento_encontrado = self.repositorio.buscar(agendamento_id)
 
         if agendamento_encontrado is None:
-            raise  ValueError('Agendamento não encontrado')
+            raise  NaoEncontrado('Agendamento não encontrado')
 
         agendamento_encontrado.confirmar_pagamento()
 
         self.repositorio.atualizar(agendamento_encontrado)
+
+        return agendamento_encontrado
 
 
         
