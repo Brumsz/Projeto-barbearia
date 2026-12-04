@@ -11,67 +11,15 @@ from application.use_cases.confirmar_pagamento import ConfirmarPagamento
 from application.use_cases.registrar_pagamento import RegistrarPagamento
 from domain.servico import TipoDeServico,Servico
 from domain.pagamento import Pagamento, MetodoPagamento
+from tests.fakes import RelogioFixo
+from tests.fakes import cancelar_agendamento,confirmar_pagamento,agendarbarba,registrar_pagamento_barba
 
 
-#auxiliares
-
-class RelogioFixo:
-    def __init__(self, momento: datetime):
-        self._momento = momento
-
-    def agora(self) -> datetime:
-        return self._momento
-
-def casos_de_uso():
-
-    repositorio = RepositorioAgendamentoEmMemoria()
-    servicos = RepositorioServicosEmMemoria([Servico(TipoDeServico.BARBA, Decimal("20.00"))])
-
-    return {'agendar' : AgendarHorario(repositorio,RelogioFixo(datetime(2026, 11, 18, 8, 0)),servicos), 'cancelar': CancelarAgendamento(repositorio), 'registrar': RegistrarPagamento(repositorio), 'confirmar':ConfirmarPagamento(repositorio)}
-
-def agendarbarba(cliente_teste:TestClient,id:str,barbeiro_id:str):
-    resposta = cliente_teste.post('/agendamentos',json={
-        'id' : f'{id}',
-        'cliente_id' : 'c1',
-        'barbeiro_id' : f'{barbeiro_id}',
-        'tipo' : 'barba',
-        'inicio' : '2026-11-20T09:00:00'
-    })
-
-    return resposta
-
-def registrar_pagamento_barba(cliente_teste:TestClient, id:str):
-    registrar = cliente_teste.post(f'/agendamentos/{id}/pagamento',json={
-        'valor': '20.00',
-        'data':'2026-11-20T09:00:00',
-        'metodo':'pix'
-    })
-
-    return registrar
-
-def confirmar_pagamento(cliente_teste:TestClient, id:str):
-    confirmar = cliente_teste.patch(f'/agendamentos/{id}/pagamento',json={
-        'status' : 'pago' 
-    })
-
-    return confirmar
-
-def cancelar_agendamento(cliente_teste:TestClient, id:str):
-    cancelar = cliente_teste.patch(f'/agendamentos/{id}',json={
-        'status':'cancelado'
-    })
-
-    return cancelar
-
-
-#=====================================================================================
 
 #Rota post agendamentos ==============================================================
-def test_post_agendamento_devolve_201_e_o_corpo():
+def test_post_agendamento_devolve_201_e_o_corpo(cliente_teste):
     
-    cliente_teste = TestClient(criar_app(casos_de_uso()))
     resposta = agendarbarba(cliente_teste,'1a','b1')
-
     corpo = resposta.json()
     print(corpo)
 
@@ -82,8 +30,8 @@ def test_post_agendamento_devolve_201_e_o_corpo():
     assert corpo['preco'] == '20.00'
 
 
-def test_post_agendamento_mesmo_horario():
-    cliente_teste = TestClient(criar_app(casos_de_uso()))
+def test_post_agendamento_mesmo_horario(cliente_teste):
+    
     agendamento1 = agendarbarba(cliente_teste,'1a','b1')
 
     assert agendamento1.status_code == 201
@@ -95,8 +43,8 @@ def test_post_agendamento_mesmo_horario():
 
 
 
-def test_post_agendamento_servico_nao_cadastrado():
-    cliente_teste = TestClient(criar_app(casos_de_uso()))
+def test_post_agendamento_servico_nao_cadastrado(cliente_teste):
+    
     resposta = cliente_teste.post('/agendamentos',json={
         'id' : '1a',
         'cliente_id' : 'c1',
@@ -111,8 +59,8 @@ def test_post_agendamento_servico_nao_cadastrado():
 #=====================================================================================
 
 #Rota Path cancelar agendamento=======================================================
-def test_path_cancelar_agendamento():
-    cliente_teste = TestClient(criar_app(casos_de_uso()))
+def test_path_cancelar_agendamento(cliente_teste):
+    
     resposta = agendarbarba(cliente_teste,'1a','b1')
 
     assert resposta.status_code == 201
@@ -124,8 +72,8 @@ def test_path_cancelar_agendamento():
 
 
 
-def test_cancelar_agendamento_nao_cadastrado():
-    cliente_teste = TestClient(criar_app(casos_de_uso()))
+def test_cancelar_agendamento_nao_cadastrado(cliente_teste):
+    
 
     resposta_cancelar = cancelar_agendamento(cliente_teste,'1a')
 
@@ -134,8 +82,8 @@ def test_cancelar_agendamento_nao_cadastrado():
 
 
 
-def test_patch_cancelar_com_status_invalido_devolve_422():
-    cliente_teste = TestClient(criar_app(casos_de_uso()))
+def test_patch_cancelar_com_status_invalido_devolve_422(cliente_teste):
+    
     resposta = agendarbarba(cliente_teste,'1a','b1')
 
     resposta_cancelar = cliente_teste.patch('/agendamentos/1a',json={
@@ -146,9 +94,7 @@ def test_patch_cancelar_com_status_invalido_devolve_422():
 
 
 
-def test_path_cancelar_agendamento_pago_devolve_409():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_path_cancelar_agendamento_pago_devolve_409(cliente_teste):
     resposta = agendarbarba(cliente_teste,'1a','b1') 
 
     assert resposta.status_code == 201
@@ -167,9 +113,8 @@ def test_path_cancelar_agendamento_pago_devolve_409():
 #=====================================================================================
 
 #Rota post registrar pagamento========================================================
-def test_post_pagamento_registrado_devolve_201():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_post_pagamento_registrado_devolve_201(cliente_teste):
+
     resposta = agendarbarba(cliente_teste,'1a','b1') 
 
     assert resposta.status_code == 201
@@ -181,9 +126,7 @@ def test_post_pagamento_registrado_devolve_201():
 
 
 
-def test_post_registro_id_inexistente_devolve_404():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_post_registro_id_inexistente_devolve_404(cliente_teste):
     resposta = agendarbarba(cliente_teste,'1a','b1') 
 
     assert resposta.status_code == 201
@@ -195,9 +138,7 @@ def test_post_registro_id_inexistente_devolve_404():
 
 
 
-def test_post_registro_pagamento_existente_devolve_409():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_post_registro_pagamento_existente_devolve_409(cliente_teste):
     resposta = agendarbarba(cliente_teste,'1a','b1') 
 
     assert resposta.status_code == 201
@@ -212,9 +153,7 @@ def test_post_registro_pagamento_existente_devolve_409():
 
 
 
-def test_post_registrar_pagemento_cancelado_devolve_409():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_post_registrar_pagemento_cancelado_devolve_409(cliente_teste):
     resposta = agendarbarba(cliente_teste,'1a','b1') 
 
     assert resposta.status_code == 201
@@ -230,9 +169,7 @@ def test_post_registrar_pagemento_cancelado_devolve_409():
 
 
 
-def test_post_registrar_pagamento_com_preco_diferente_devolve_400():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_post_registrar_pagamento_com_preco_diferente_devolve_400(cliente_teste):
     resposta = agendarbarba(cliente_teste,'1a','b1') 
 
     assert resposta.status_code == 201
@@ -248,9 +185,8 @@ def test_post_registrar_pagamento_com_preco_diferente_devolve_400():
 
 
 
-def test_post_registrar_pagamento_servico_inexistente_devolve_422():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_post_registrar_pagamento_servico_inexistente_devolve_422(cliente_teste):
+    
     resposta = cliente_teste.post('/agendamentos',json={
             'id' : '1a',
             'cliente_id' : 'c1',
@@ -273,9 +209,8 @@ def test_post_registrar_pagamento_servico_inexistente_devolve_422():
 
 #Rota path confirmar pagamento========================================================
 
-def test_path_confirmar_pagamento_devolve_200():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_path_confirmar_pagamento_devolve_200(cliente_teste):
+    
     agendar = agendarbarba(cliente_teste,'1a','b1') 
 
     assert agendar.status_code == 201
@@ -293,9 +228,8 @@ def test_path_confirmar_pagamento_devolve_200():
 
 
 
-def test_path_confirmar_pagamento_inexistente_devolve_404():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_path_confirmar_pagamento_inexistente_devolve_404(cliente_teste):
+    
 
     confirmar = confirmar_pagamento(cliente_teste, '1a')
     assert confirmar.status_code == 404
@@ -303,9 +237,8 @@ def test_path_confirmar_pagamento_inexistente_devolve_404():
 
 
 
-def test_path_confirmar_pagamento_sem_registro_devolve_409():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_path_confirmar_pagamento_sem_registro_devolve_409(cliente_teste):
+    
     agendar = agendarbarba(cliente_teste,'1a','b1') 
 
     assert agendar.status_code == 201
@@ -317,9 +250,8 @@ def test_path_confirmar_pagamento_sem_registro_devolve_409():
 
 
 
-def test_path_confirmar_pagamento_pago_devolve_409():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_path_confirmar_pagamento_pago_devolve_409(cliente_teste):
+    
     agendar = agendarbarba(cliente_teste,'1a','b1') 
 
     assert agendar.status_code == 201
@@ -336,9 +268,8 @@ def test_path_confirmar_pagamento_pago_devolve_409():
 
 
 
-def test_path_confirmar_agendamento_cancelado_devolve_409():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_path_confirmar_agendamento_cancelado_devolve_409(cliente_teste):
+    
     agendar = agendarbarba(cliente_teste,'1a','b1') 
 
     assert agendar.status_code == 201
@@ -355,9 +286,8 @@ def test_path_confirmar_agendamento_cancelado_devolve_409():
 
 
 
-def test_path_confirmar_pagamento_body_invalido_devolve_422():
-    casos = casos_de_uso()
-    cliente_teste = TestClient(criar_app(casos))
+def test_path_confirmar_pagamento_body_invalido_devolve_422(cliente_teste):
+    
     agendar = agendarbarba(cliente_teste,'1a','b1') 
 
     assert agendar.status_code == 201
