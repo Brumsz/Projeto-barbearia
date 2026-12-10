@@ -2,6 +2,7 @@ from config import carregar_cofiguracao
 from adapters.saida.postgres.conexao import abrir_conexao
 from adapters.saida.postgres.repositorio_postgres import RepositorioAgendamentoPostgres
 from adapters.saida.postgres.repositorio_servicos_postgres import RepositorioServicosPostgres
+from adapters.saida.postgres.repositorio_cadastros_postgres import RepositorioDeCadastrosPostgres
 from application.use_cases.agendar_horario import AgendarHorario
 from application.use_cases.cancelar_agendamento import CancelarAgendamento
 from application.use_cases.confirmar_pagamento import ConfirmarPagamento
@@ -16,10 +17,11 @@ def montar_caso_de_uso():
 
     repositorio = RepositorioAgendamentoPostgres(fabrica)
     repositorio_de_servicos = RepositorioServicosPostgres(fabrica)
+    repositorio_de_cadastros = RepositorioDeCadastrosPostgres(fabrica)
     relogio = RelogioSistema()
 
     return {
-        "agendar": AgendarHorario(repositorio, relogio, repositorio_de_servicos),
+        "agendar": AgendarHorario(repositorio, relogio, repositorio_de_servicos,repositorio_de_cadastros),
         "cancelar": CancelarAgendamento(repositorio),
         "confirmar": ConfirmarPagamento(repositorio),
         "registrar": RegistrarPagamento(repositorio),

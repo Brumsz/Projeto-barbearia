@@ -4,6 +4,8 @@ from typing import Protocol
 from domain.agendamento import Agendamento
 from domain.servico import Servico, TipoDeServico
 from domain.horario import Horario
+from domain.barbeiro import Barbeiro
+from domain.cliente import Cliente
 
 
 
@@ -20,3 +22,9 @@ class Relogio(Protocol):
 
 class RepositorioServicos(Protocol):
     def obter_por_tipo(self, tipo: TipoDeServico) -> Servico | None: ...
+
+
+class RepositorioCadastros(Protocol):
+    def buscar_cliente(id) -> Cliente | None: ...
+    def buscar_barbeiro(id) -> Barbeiro | None: ...
+

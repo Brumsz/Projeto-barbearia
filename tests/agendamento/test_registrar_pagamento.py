@@ -3,19 +3,15 @@ from decimal import Decimal
 from datetime import datetime
 
 
-from adapters.saida.memoria.repositorio_memoria import RepositorioAgendamentoEmMemoria
-from adapters.saida.memoria.repositorio_servicos_memoria import  RepositorioServicosEmMemoria
-from application.use_cases.agendar_horario import AgendarHorario
-from domain.agendamento import Agendamento
-from domain.servico import Servico,TipoDeServico
+from domain.servico import TipoDeServico
 from domain.pagamento import Pagamento,MetodoPagamento
-from application.use_cases.registrar_pagamento import RegistrarPagamento
-from tests.fakes import RelogioFixo
+from domain.erros import ConflitoDeEstado, ValorDiferenteDoServico
+from application.errors.erros import NaoEncontrado
 
 
 
-def test_registrar_pagamento(repositorio,agendar,registrar):
-    agendamento = agendar.executar('01','99d','2e',TipoDeServico.BARBA,datetime(2026, 10, 20, 9, 0))
+def test_registrar_pagamento(agendar,registrar):
+    agendamento = agendar.executar("01", "c1", "b1",TipoDeServico.BARBA,datetime(2026, 10, 20, 9, 0))
     pagamento = Pagamento(Decimal('20.00'),datetime(2026, 10, 20, 9, 0),MetodoPagamento.DINHEIRO)
 
     registrar.executar('01',pagamento)
@@ -24,38 +20,38 @@ def test_registrar_pagamento(repositorio,agendar,registrar):
 
 
 def test_registrar_pagamento_de_agendamento_cancelado(agendar,registrar,cancelar):
-    agendar.executar('01','99d','2e',TipoDeServico.BARBA,datetime(2026, 10, 20, 9, 0))
+    agendar.executar("01", "c1", "b1",TipoDeServico.BARBA,datetime(2026, 10, 20, 9, 0))
     cancelar.executar('01')
 
     pagamento = Pagamento(Decimal('20.00'),datetime(2026, 10, 20, 9, 0),MetodoPagamento.DINHEIRO)
     
-    with pytest.raises(ValueError, match="cancelado"):
+    with pytest.raises(ConflitoDeEstado, match='Agendamento cancelado não pode ser pago!'):
         registrar.executar('01',pagamento)
 
 
-def test_registrar_pagamento_ja_registrado(repositorio,agendar,registrar):
-    agendamento = agendar.executar('01','99d','2e',TipoDeServico.BARBA,datetime(2026, 10, 20, 9, 0))
+def test_registrar_pagamento_ja_registrado(agendar,registrar):
+    agendamento = agendar.executar("01", "c1", "b1",TipoDeServico.BARBA,datetime(2026, 10, 20, 9, 0))
     pagamento = Pagamento(Decimal('20.00'),datetime(2026, 10, 20, 9, 0),MetodoPagamento.DINHEIRO)
     registrar.executar('01',pagamento)
 
     segundo_pagamento = Pagamento(Decimal('20.00'),datetime(2026, 10, 20, 9, 10),MetodoPagamento.DINHEIRO)
 
-    with pytest.raises(ValueError, match="ja registrado"):
+    with pytest.raises(ConflitoDeEstado, match='Não é possivel registrar um pagamento ja registrado!'):
         registrar.executar('01',segundo_pagamento)
 
 
-def test_registrar_pagamento_valor_diferente_do_servico(repositorio,agendar,registrar):
-    agendamento = agendar.executar('01','99d','2e',TipoDeServico.BARBA,datetime(2026, 10, 20, 9, 0))
+def test_registrar_pagamento_valor_diferente_do_servico(agendar,registrar):
+    agendamento = agendar.executar("01", "c1", "b1",TipoDeServico.BARBA,datetime(2026, 10, 20, 9, 0))
 
     pagamento = Pagamento(Decimal('30.00'),datetime(2026, 10, 20, 9, 0),MetodoPagamento.DINHEIRO)
 
-    with pytest.raises(ValueError, match="mesmo valor"):
+    with pytest.raises(ValorDiferenteDoServico, match='Valor do pagamento tem que ser o mesmo valor do serviço!'):
         registrar.executar('01',pagamento)
 
 
-def test_registrar_pagamento_em_agendamento_inexistente(repositorio,agendar,registrar):
+def test_registrar_pagamento_em_agendamento_inexistente(registrar):
 
     pagamento = Pagamento(Decimal('20.00'),datetime(2026, 10, 20, 9, 0),MetodoPagamento.DINHEIRO)
 
-    with pytest.raises(ValueError, match='não encontrado' ):
+    with pytest.raises(NaoEncontrado, match='Agendamento não encontrado' ):
         registrar.executar('01',pagamento)      

@@ -55,7 +55,7 @@ class RepositorioAgendamentoPostgres:
             ).fetchone()
             if linha is None:
                 return None
-
+    
             pagamento = self._buscar_pagamento(conn, agendamento_id)
 
         id_, cliente_id, barbeiro_id, tipo, preco, inicio, status = linha
