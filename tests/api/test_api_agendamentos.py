@@ -153,7 +153,7 @@ def test_post_registro_pagamento_existente_devolve_409(cliente_teste):
 
 
 
-def test_post_registrar_pagemento_cancelado_devolve_409(cliente_teste):
+def test_post_registrar_pagamento_cancelado_devolve_409(cliente_teste):
     resposta = agendarbarba(cliente_teste,'1a','b1') 
 
     assert resposta.status_code == 201

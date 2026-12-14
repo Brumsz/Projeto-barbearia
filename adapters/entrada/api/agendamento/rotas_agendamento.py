@@ -2,8 +2,6 @@ from fastapi import APIRouter, HTTPException
 
 from adapters.entrada.api.schemas import AgendamentoEntrada, AgendamentoSaida, AtualizarStatusAgendamento, PagamentoEntrada, PagamentoSaida, AtualizarStatusPagamento
 from domain.servico import TipoDeServico
-from application.errors.erros import HorarioIndisponivel,NaoEncontrado
-from domain.erros import ConflitoDeEstado,ValorDiferenteDoServico
 from domain.pagamento import Pagamento,MetodoPagamento
 from domain.agendamento import Agendamento
 
@@ -38,65 +36,28 @@ def criar_router(casos: dict) -> APIRouter:
 
     @router.post("", status_code=201, response_model=AgendamentoSaida)
     def criar_agendamento(dados: AgendamentoEntrada):
-
-        try:
-            tipo = TipoDeServico(dados.tipo)
-            agendamento = casos['agendar'].executar(dados.id, dados.cliente_id, dados.barbeiro_id, tipo, dados.inicio)
-        except NaoEncontrado as e :
-            raise HTTPException(status_code=404,detail=f'{e}')
-        except ConflitoDeEstado as e:
-            raise HTTPException(status_code=409,detail=f'{e}')
-        except HorarioIndisponivel as e :
-            raise HTTPException(status_code=400,detail=f'{e}')
-        except ValueError as e:
-            raise HTTPException(status_code=400,detail=f'{e}')
+        tipo = TipoDeServico(dados.tipo)
+        agendamento = casos['agendar'].executar(dados.id, dados.cliente_id, dados.barbeiro_id, tipo, dados.inicio)
+    
 
         return para_saida(agendamento)
         
     @router.patch("/{id}",status_code=200,response_model=AgendamentoSaida)
     def cancelar_agendamento(id:str, dados:AtualizarStatusAgendamento ):
-
-        try:
-            agendamento = casos['cancelar'].executar(id)
-        except NaoEncontrado as e :
-            raise HTTPException(status_code=404,detail=f'{e}')
-        except ConflitoDeEstado as e:
-            raise HTTPException(status_code=409,detail=f'{e}')
-        except ValueError as e:
-            raise HTTPException(status_code=400,detail=f'{e}')
-
+        
+        agendamento = casos['cancelar'].executar(id)
         return para_saida(agendamento)
 
     @router.post("/{id}/pagamento",status_code=201,response_model=AgendamentoSaida)
     def registrar_pagamento(id:str, dados: PagamentoEntrada):
-
-        try:
-            pagamento = Pagamento(dados.valor, dados.data, MetodoPagamento(dados.metodo))
-            agendamento_registrado = casos['registrar'].executar(id, pagamento)
-            
-        except NaoEncontrado as e :
-            raise HTTPException(status_code=404,detail=f'{e}')
-        except ConflitoDeEstado as e:
-            raise HTTPException(status_code=409,detail=f'{e}')
-        except ValorDiferenteDoServico as e:
-            raise HTTPException(status_code=400,detail=f'{e}')
-        except ValueError as e:
-            raise HTTPException(status_code=400,detail=f'{e}')
+        pagamento = Pagamento(dados.valor, dados.data, MetodoPagamento(dados.metodo))
+        agendamento_registrado = casos['registrar'].executar(id, pagamento)
 
         return para_saida(agendamento_registrado)        
 
     @router.patch("/{id}/pagamento",status_code=200,response_model=AgendamentoSaida)
     def confirmar_pagamento(id:str, dados:AtualizarStatusPagamento):
-
-        try:
-            agendamento_com_pagamento_confirmado = casos['confirmar'].executar(id)
-
-        except NaoEncontrado as e :
-            raise HTTPException(status_code=404,detail=f'{e}')
-        except ConflitoDeEstado as e:
-            raise HTTPException(status_code=409,detail=f'{e}')
-        except ValueError as e:
-                    raise HTTPException(status_code=400,detail=f'{e}')
+        agendamento_com_pagamento_confirmado = casos['confirmar'].executar(id)
 
         return para_saida(agendamento_com_pagamento_confirmado)
         
