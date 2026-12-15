@@ -1,17 +1,4 @@
-from fastapi.testclient import TestClient
-from decimal import Decimal
-from datetime import datetime
 
-from adapters.entrada.api.app import criar_app
-from adapters.saida.memoria.repositorio_memoria import RepositorioAgendamentoEmMemoria
-from adapters.saida.memoria.repositorio_servicos_memoria import RepositorioServicosEmMemoria
-from application.use_cases.agendar_horario import AgendarHorario
-from application.use_cases.cancelar_agendamento import CancelarAgendamento
-from application.use_cases.confirmar_pagamento import ConfirmarPagamento
-from application.use_cases.registrar_pagamento import RegistrarPagamento
-from domain.servico import TipoDeServico,Servico
-from domain.pagamento import Pagamento, MetodoPagamento
-from tests.fakes import RelogioFixo
 from tests.fakes import cancelar_agendamento,confirmar_pagamento,agendarbarba,registrar_pagamento_barba
 
 
@@ -301,7 +288,19 @@ def test_path_confirmar_pagamento_body_invalido_devolve_422(cliente_teste):
     })
     assert confirmar.status_code == 422
 
+#=====================================================================================
 
+#Rota GET retornar ficha de agendamento========================================================
+
+def test_get_consultar_ficha_agendamento(cliente_teste):
+    agendar = agendarbarba(cliente_teste,'1a','b1')
+
+    consulta = cliente_teste.get('/agendamentos/1a')
+
+    assert consulta.status_code == 200
+    assert consulta.json()['id'] == '1a'
+    assert consulta.json()['cliente_nome'] == 'João'
+    assert consulta.json()['barbeiro_nome'] == 'Kaique'
 
 
 

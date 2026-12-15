@@ -59,5 +59,11 @@ class AgendamentoSaida(BaseModel):
     status:Literal["ativo","cancelado"]
     pagamento:Optional[PagamentoSaida] = None
 
+class AgendamentoConsultaSaida(AgendamentoSaida):
+    cliente_nome:str
+    barbeiro_nome:str
+
+    
+
 
 

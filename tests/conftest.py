@@ -15,6 +15,7 @@ from application.use_cases.registrar_pagamento import RegistrarPagamento
 from application.use_cases.confirmar_pagamento import ConfirmarPagamento
 from application.use_cases.cancelar_agendamento import CancelarAgendamento
 from adapters.entrada.api.app import criar_app
+from application.use_cases.consultar_agendamento import ConsultarAgendamento
 
 #Teste MEMORIA=======================================================================================
 @pytest.fixture
@@ -49,12 +50,16 @@ def confirmar(repositorio):
 def cancelar(repositorio):
     return CancelarAgendamento(repositorio)
 
+@pytest.fixture
+def consultar_agendamento(repositorio,cadastros):
+    return ConsultarAgendamento(repositorio,cadastros)
+
 
 #Teste API===================================================================================
 
 @pytest.fixture
-def casos(repositorio,agendar,cancelar,registrar,confirmar):
-    return {'agendar' : agendar, 'cancelar': cancelar, 'registrar': registrar, 'confirmar':confirmar}
+def casos(repositorio,agendar,cancelar,registrar,confirmar,consultar_agendamento):
+    return {'agendar' : agendar, 'cancelar': cancelar, 'registrar': registrar, 'confirmar':confirmar, 'consultar':consultar_agendamento}
 
 @pytest.fixture
 def cliente_teste(casos):

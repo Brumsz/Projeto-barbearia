@@ -7,6 +7,7 @@ from application.use_cases.agendar_horario import AgendarHorario
 from application.use_cases.cancelar_agendamento import CancelarAgendamento
 from application.use_cases.confirmar_pagamento import ConfirmarPagamento
 from application.use_cases.registrar_pagamento import RegistrarPagamento
+from application.use_cases.consultar_agendamento import ConsultarAgendamento
 from adapters.saida.relogio_sistema import RelogioSistema
 
 
@@ -25,4 +26,5 @@ def montar_caso_de_uso():
         "cancelar": CancelarAgendamento(repositorio),
         "confirmar": ConfirmarPagamento(repositorio),
         "registrar": RegistrarPagamento(repositorio),
+        "consultar": ConsultarAgendamento(repositorio,repositorio_de_cadastros)
     }

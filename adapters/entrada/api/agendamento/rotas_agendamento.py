@@ -1,10 +1,10 @@
 from fastapi import APIRouter, HTTPException
 
-from adapters.entrada.api.schemas import AgendamentoEntrada, AgendamentoSaida, AtualizarStatusAgendamento, PagamentoEntrada, PagamentoSaida, AtualizarStatusPagamento
+from adapters.entrada.api.schemas import AgendamentoEntrada, AgendamentoSaida, AtualizarStatusAgendamento, PagamentoEntrada, PagamentoSaida, AtualizarStatusPagamento,AgendamentoConsultaSaida
 from domain.servico import TipoDeServico
 from domain.pagamento import Pagamento,MetodoPagamento
 from domain.agendamento import Agendamento
-
+from application.use_cases.consultar_agendamento import FichaAgendamento
 
 
 #Função auxiliar para transformar Pagamento em PagamentoSaida
@@ -27,9 +27,14 @@ def para_saida(agendamento:Agendamento)->AgendamentoSaida:
     agendamento_saida = AgendamentoSaida(id=agendamento.id, cliente_id=agendamento.cliente_id, barbeiro_id=agendamento.barbeiro_id, tipo=tipo, preco=preco, horario=horario, status=status, pagamento=pagamento)
 
     return agendamento_saida
-    
 
+#Função axuliar para transformar FichaAgendamento em AgendamentoConsultaSaida
+def ficha_para_saida(ficha:FichaAgendamento) -> AgendamentoConsultaSaida:
+    agendamento_saida = para_saida(ficha.agendamento)
+    dicionario_saida = agendamento_saida.model_dump()
+    ficha_agendamento = AgendamentoConsultaSaida(**dicionario_saida,cliente_nome=ficha.cliente.nome, barbeiro_nome=ficha.barbeiro.nome)
 
+    return ficha_agendamento
 
 def criar_router(casos: dict) -> APIRouter:
     router = APIRouter(prefix="/agendamentos")
@@ -60,7 +65,14 @@ def criar_router(casos: dict) -> APIRouter:
         agendamento_com_pagamento_confirmado = casos['confirmar'].executar(id)
 
         return para_saida(agendamento_com_pagamento_confirmado)
-        
+
+    @router.get("/{id}",status_code=200,response_model=AgendamentoConsultaSaida)
+    def ficha_agendamento(id:str):
+        ficha_de_agendamento = casos['consultar'].executar(id)
+
+        return ficha_para_saida(ficha_de_agendamento)
+    
+    
 
     return router
 
