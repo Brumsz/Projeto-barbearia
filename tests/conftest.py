@@ -8,7 +8,8 @@ from domain.cliente import Cliente
 from domain.servico import Servico, TipoDeServico
 from adapters.saida.memoria.repositorio_memoria import RepositorioAgendamentoEmMemoria
 from adapters.saida.memoria.repositorio_servicos_memoria import RepositorioServicosEmMemoria
-from adapters.saida.memoria.repositorio_cadastros_memoria import RepositorioCadastrosEmMemoria
+from adapters.saida.memoria.repositorio_clientes import RepositorioClientesEmMemoria
+from adapters.saida.memoria.repositorio_barbeiros import RepositorioBarbeirosEmMemoria
 from tests.fakes import RelogioFixo
 from application.use_cases.agendar_horario import AgendarHorario 
 from application.use_cases.registrar_pagamento import RegistrarPagamento
@@ -27,16 +28,20 @@ def servicos():
     return RepositorioServicosEmMemoria([Servico(TipoDeServico.BARBA,Decimal("20.00"))])
 
 @pytest.fixture
-def cadastros():
-    return RepositorioCadastrosEmMemoria([Barbeiro('b1','Kaique'),Cliente('c1','João')])
+def clientes():
+    return RepositorioClientesEmMemoria([Cliente('c1','João','joao@gmail.com')])
+
+@pytest.fixture
+def barbeiros():
+    return RepositorioBarbeirosEmMemoria([Barbeiro('b1','Kaique','kaique@gmail.com')])
 
 @pytest.fixture
 def relogio():
     return RelogioFixo(datetime(2026,9,10,10,0))
 
 @pytest.fixture
-def agendar(repositorio,servicos,relogio,cadastros):
-    return AgendarHorario(repositorio,relogio,servicos,cadastros)
+def agendar(repositorio,servicos,relogio,clientes,barbeiros):
+    return AgendarHorario(repositorio,relogio,servicos,clientes,barbeiros)
 
 @pytest.fixture
 def registrar(repositorio):
@@ -51,8 +56,8 @@ def cancelar(repositorio):
     return CancelarAgendamento(repositorio)
 
 @pytest.fixture
-def consultar_agendamento(repositorio,cadastros):
-    return ConsultarAgendamento(repositorio,cadastros)
+def consultar_agendamento(repositorio,clientes,barbeiros):
+    return ConsultarAgendamento(repositorio, clientes, barbeiros)
 
 
 #Teste API===================================================================================

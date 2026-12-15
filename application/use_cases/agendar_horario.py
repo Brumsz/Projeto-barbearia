@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from application.portas import RepositorioAgendamentos, RepositorioCadastros, RepositorioServicos, Relogio
+from application.portas import RepositorioAgendamentos, RepositorioBarbeiros, RepositorioServicos, Relogio, RepositorioClientes
 from domain.agendamento import Agendamento
 from domain.horario import Horario
 from domain.servico import TipoDeServico
@@ -9,18 +9,19 @@ from application.errors.erros import HorarioIndisponivel,NaoEncontrado
 
 
 class AgendarHorario:
-    def __init__(self,repositorio:RepositorioAgendamentos,relogio:Relogio, repositorio_servicos: RepositorioServicos, repositorio_cadastros: RepositorioCadastros):
+    def __init__(self,repositorio:RepositorioAgendamentos,relogio:Relogio, repositorio_servicos: RepositorioServicos, repositorio_clientes: RepositorioClientes, repositorio_barbeiros:RepositorioBarbeiros):
         self.repositorio = repositorio
         self.relogio = relogio
         self.repositorio_servicos = repositorio_servicos
-        self.cadastros = repositorio_cadastros
+        self.repositorio_clientes = repositorio_clientes
+        self.repositorio_barbeiros = repositorio_barbeiros
 
     def executar(self,id:str, cliente_id:str, barbeiro_id:str, tipo:TipoDeServico, inicio:datetime):
 
-        if self.cadastros.buscar_cliente(cliente_id) is None:
+        if self.repositorio_clientes.buscar(cliente_id) is None:
             raise NaoEncontrado("Cliente não encontrado!")
                 
-        if self.cadastros.buscar_barbeiro(barbeiro_id) is None:
+        if self.repositorio_barbeiros.buscar(barbeiro_id) is None:
             raise NaoEncontrado("Barbeiro não encontrado!")
 
         servico = self.repositorio_servicos.obter_por_tipo(tipo)
