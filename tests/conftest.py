@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from domain.barbeiro import Barbeiro
 from domain.cliente import Cliente
 from domain.servico import Servico, TipoDeServico
+from domain.email import Email
 from adapters.saida.memoria.repositorio_memoria import RepositorioAgendamentoEmMemoria
 from adapters.saida.memoria.repositorio_servicos_memoria import RepositorioServicosEmMemoria
 from adapters.saida.memoria.repositorio_clientes import RepositorioClientesEmMemoria
@@ -29,11 +30,11 @@ def servicos():
 
 @pytest.fixture
 def clientes():
-    return RepositorioClientesEmMemoria([Cliente('c1','João','joao@gmail.com')])
+    return RepositorioClientesEmMemoria([Cliente('c1','João',Email('joao@gmail.com'))])
 
 @pytest.fixture
 def barbeiros():
-    return RepositorioBarbeirosEmMemoria([Barbeiro('b1','Kaique','kaique@gmail.com')])
+    return RepositorioBarbeirosEmMemoria([Barbeiro('b1','Kaique',Email('kaique@gmail.com'))])
 
 @pytest.fixture
 def relogio():

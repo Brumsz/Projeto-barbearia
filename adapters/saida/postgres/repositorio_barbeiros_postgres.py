@@ -1,6 +1,7 @@
 import psycopg
 
 from domain.barbeiro import Barbeiro
+from domain.email import Email
 
 class RepositorioDeBarbeirosPostgres:
     def __init__(self, conexao_factory:psycopg.Connection):
@@ -17,7 +18,7 @@ class RepositorioDeBarbeirosPostgres:
                 return None
 
             id_,nome, email, telefone = barbeiro_achado
-            return Barbeiro(id=id_,nome=nome, email=email,telefone=telefone )
+            return Barbeiro(id=id_,nome=nome, email=Email(email),telefone=telefone )
            
 
         

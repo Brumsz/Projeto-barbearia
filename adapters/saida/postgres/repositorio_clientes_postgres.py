@@ -1,6 +1,9 @@
 import psycopg
 
 from domain.cliente import Cliente
+from domain.email import Email
+
+
 
 class RepositorioDeClientesPostgres:
     def __init__(self, conexao_factory:psycopg.Connection):
@@ -17,4 +20,4 @@ class RepositorioDeClientesPostgres:
                 return None
 
             id_,nome, email, telefone = cliente_achado
-            return Cliente(id=id_,nome=nome, email=email,telefone=telefone )
+            return Cliente(id=id_,nome=nome, email=Email(email),telefone=telefone )
